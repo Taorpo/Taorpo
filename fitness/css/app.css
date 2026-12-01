@@ -672,9 +672,14 @@ body.timer-on .toast-host { bottom: calc(var(--tabbar-h) + var(--safe-b) + 76px)
 }
 
 /* ---------- exercise illustrations */
-.il { margin: 0; display: flex; flex-direction: column; gap: 10px; --il-fig: #b7c0cb; --il-far: #7e8a98; --il-eq: #6a7480; --il-pad: #444c56; --il-plate: #808a96; --il-plate-in: #3d444d; --il-cable: #8b95a1; --il-floor: var(--border-strong); --il-hl: var(--accent); --il-bg: var(--surface-2); }
-:root[data-theme="light"] .il { --il-fig: #8d99a8; --il-far: #6a7686; --il-eq: #a3acb7; --il-pad: #c4cad2; --il-plate: #8a949f; --il-plate-in: #5f6975; --il-cable: #7e8893; }
-@media (prefers-color-scheme: light) { :root:not([data-theme]) .il { --il-fig: #8d99a8; --il-far: #6a7686; --il-eq: #a3acb7; --il-pad: #c4cad2; --il-plate: #8a949f; --il-plate-in: #5f6975; --il-cable: #7e8893; } }
+.il { margin: 0; display: flex; flex-direction: column; gap: 10px;
+  --il-bg: var(--surface-2); --il-floor-fill: #181b1f; --il-hl: var(--accent);
+  --il-skin: #dcbfae; --il-skin-far: #bb9d8d; --il-shirt: #3f5170; --il-shirt-far: #31405a; --il-shorts: #2a303c; --il-shorts-far: #212630;
+  --il-shoe: #f1f3f6; --il-shoe-far: #c9ced6; --il-sole: #58626e; --il-hair: #3a2f2a; --il-eye: #1e2229;
+  --il-eq: #7a8592; --il-eq-hl: #a6b0bc; --il-pad: #3d4550; --il-pad-hl: #5b6674; --il-plate: #626c78; --il-plate-in: #333a43; --il-rim: #8996a3;
+  --il-cable: #a1abb7; --il-stack: #4d5661; --il-guide: rgba(236, 238, 240, 0.55); }
+:root[data-theme="light"] .il { --il-floor-fill: #dde1e6; --il-shirt: #4f6488; --il-eq: #9aa4af; --il-eq-hl: #c2c9d1; --il-pad: #b9c0c9; --il-pad-hl: #d3d8de; --il-plate: #7b8591; --il-plate-in: #566069; --il-rim: #a2acb7; --il-cable: #7e8893; --il-stack: #aeb6bf; --il-guide: rgba(21, 23, 26, 0.5); }
+@media (prefers-color-scheme: light) { :root:not([data-theme]) .il { --il-floor-fill: #dde1e6; --il-shirt: #4f6488; --il-eq: #9aa4af; --il-eq-hl: #c2c9d1; --il-pad: #b9c0c9; --il-pad-hl: #d3d8de; --il-plate: #7b8591; --il-plate-in: #566069; --il-rim: #a2acb7; --il-cable: #7e8893; --il-stack: #aeb6bf; --il-guide: rgba(21, 23, 26, 0.5); } }
 .il-frames { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
 .il-frame { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .il-frame-label { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 650; color: var(--text); }
@@ -684,33 +689,36 @@ body.timer-on .toast-host { bottom: calc(var(--tabbar-h) + var(--safe-b) + 76px)
 .il-caption { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--text-3); }
 .il-legend { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); }
 .il-swatch { width: 12px; height: 12px; border-radius: 4px; background: var(--il-hl); display: inline-block; }
-.il-floorline { stroke: var(--il-floor); stroke-width: 2; }
-.il-limb { stroke: var(--il-fig); stroke-linecap: round; fill: none; }
-.il-limb.far { stroke: var(--il-far); }
-.il-limb.hl, .il-dot.hl { stroke: var(--il-hl); fill: var(--il-hl); }
-.il-limb-fill { fill: var(--il-fig); stroke: var(--il-fig); }
-.il-limb-fill.hl { fill: var(--il-hl); stroke: var(--il-hl); }
-.il-dot { fill: var(--il-fig); stroke: none; }
-.il-dot.far { fill: var(--il-far); }
-.il-dot.hl { fill: var(--il-hl); }
+.il-swatch-ghost { background: var(--text); opacity: .28; }
+.il-floor { fill: var(--il-floor-fill); }
+.il-floorline { stroke: var(--border-strong); stroke-width: 2; }
+.il-shadow { fill: rgba(0, 0, 0, 0.3); }
+:root[data-theme="light"] .il-shadow { fill: rgba(20, 24, 30, 0.14); }
+.il-halo { fill: var(--il-bg); stroke: var(--il-bg); stroke-width: 3.4; stroke-linejoin: round; }
+.il-skin { fill: var(--il-skin); } .il-skin-far { fill: var(--il-skin-far); }
+.il-shirt { fill: var(--il-shirt); } .il-shirt-far { fill: var(--il-shirt-far); }
+.il-shorts { fill: var(--il-shorts); } .il-shorts-far { fill: var(--il-shorts-far); }
+.il-shoe { fill: var(--il-shoe); } .il-shoe-far { fill: var(--il-shoe-far); }
+.il-sole { stroke: var(--il-sole); stroke-width: 2.4; stroke-linecap: round; }
+.il-hair { fill: var(--il-hair); } .il-eye { fill: var(--il-eye); }
+.il-muscle { fill: var(--il-hl); opacity: .82; }
+.il-ghost { opacity: .13; }
+.il-ghost path, .il-ghost circle, .il-ghost ellipse { fill: var(--text); stroke: none; }
+.il-ghost .il-ghost-none { fill: none; }
 .il-line { fill: none; }
-.il-eq { stroke: var(--il-eq); }
-.il-pad { stroke: var(--il-pad); }
-.il-cable { stroke: var(--il-cable); }
-.il-circ.il-plate { fill: var(--il-plate); }
-.il-circ.il-plate-in { fill: var(--il-plate-in); }
-.il-circ.il-eq { fill: var(--il-eq); }
-.il-circ.il-pad { fill: var(--il-pad); }
-.il-poly.il-eq { fill: var(--il-eq); }
-.il-poly.il-pad { fill: var(--il-pad); }
-.il-arrow path { stroke: var(--il-hl); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1 7; }
+.il-line.il-eq { stroke: var(--il-eq); } .il-line.il-eq-hl { stroke: var(--il-eq-hl); }
+.il-line.il-pad { stroke: var(--il-pad); } .il-line.il-pad-hl { stroke: var(--il-pad-hl); }
+.il-line.il-plate { stroke: var(--il-plate); } .il-line.il-cable { stroke: var(--il-cable); }
+.il-line.il-guide { stroke: var(--il-guide); }
+.il-circ.il-plate { fill: var(--il-plate); } .il-circ.il-plate-in { fill: var(--il-plate-in); } .il-circ.il-rim { fill: var(--il-rim); }
+.il-circ.il-eq { fill: var(--il-eq); } .il-circ.il-eq-hl { fill: var(--il-eq-hl); } .il-circ.il-pad { fill: var(--il-pad); }
+.il-poly.il-eq { fill: var(--il-eq); } .il-poly.il-pad { fill: var(--il-pad); } .il-poly.il-plate { fill: var(--il-plate); }
+.il-poly.il-stack { fill: var(--il-stack); } .il-poly.il-rim { fill: var(--il-rim); }
+.il-angle polyline { stroke: var(--text-2); stroke-width: 1.7; stroke-linecap: round; }
+.il-angle text { fill: var(--text); font-size: 11px; font-weight: 700; paint-order: stroke; stroke: var(--il-bg); stroke-width: 3px; }
+.il-arrow path { stroke: var(--il-hl); stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 1 7; }
 .il-arrow polygon { fill: var(--il-hl); }
-.il-arrow.dim { opacity: .55; }
+.il-arrow.dim { opacity: .5; }
 .il-tag { fill: var(--text-2); font-size: 11px; font-weight: 600; }
-
-.il-line.il-plate { stroke: var(--il-plate); }
-
-.il-outline { stroke: var(--il-bg); stroke-linecap: round; fill: none; }
-.il-dot-outline { fill: var(--il-bg); }
-
 .modal-wide { width: min(760px, calc(100vw - 24px)); }
+.il-tag { paint-order: stroke; stroke: var(--il-bg); stroke-width: 3px; stroke-linejoin: round; }

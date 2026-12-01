@@ -225,7 +225,7 @@ test('illustrations: every built-in exercise has a scene with two valid frames',
       const j = sc.view === 'front' ? solveFront(f.pose) : solveSide(f.pose);
       for (const [k, p] of Object.entries(j)) assert.ok(p.every(Number.isFinite), `${ex.id} frame ${i} joint ${k} is not finite`);
       const props = sc.draw(j, i);
-      for (const d of [...(props.back || []), ...(props.front || [])]) {
+      for (const d of [...(props.back || []), ...(props.front || [])].flat(Infinity)) {
         const pts = d.pts || [[d.x, d.y]];
         assert.ok(pts.every((q) => q.every(Number.isFinite)), `${ex.id} frame ${i} has a non-finite prop`);
       }

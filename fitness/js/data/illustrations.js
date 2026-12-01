@@ -2,32 +2,64 @@
 // Poses are angles/targets for the figure rig in lib/rig.js; `draw` adds the equipment around it.
 // Scene coordinates: x right, y DOWN, floor at y = 0.
 
-import { add, vec } from '../lib/rig.js';
+import { add } from '../lib/rig.js';
 
 // ---------- drawing helpers (return primitives understood by ui/illustration.js)
 const line = (pts, w, c = 'eq', extra = {}) => ({ k: 'line', pts, w, c, ...extra });
-const rod = (a, b, w = 5) => line([a, b], w, 'eq');
-const pad = (a, b, w = 10) => line([a, b], w, 'pad');
+// normal of a→b pointing "up" on screen (for highlights on pads and bars)
+const upNormal = (a, b) => {
+  const dx = b[0] - a[0]; const dy = b[1] - a[1]; const len = Math.hypot(dx, dy) || 1;
+  let nx = -dy / len; let ny = dx / len;
+  if (ny > 0 || (ny === 0 && nx > 0)) { nx = -nx; ny = -ny; }
+  return [nx, ny];
+};
+const rod = (a, b, w = 5) => {
+  const [nx, ny] = upNormal(a, b); const o = w * 0.2;
+  return [line([a, b], w, 'eq'), line([[a[0] + nx * o, a[1] + ny * o], [b[0] + nx * o, b[1] + ny * o]], Math.max(1.2, w * 0.28), 'eq-hl')];
+};
+const pad = (a, b, w = 10) => {
+  const [nx, ny] = upNormal(a, b); const o = w * 0.22;
+  return [line([a, b], w, 'pad'), line([[a[0] + nx * o, a[1] + ny * o], [b[0] + nx * o, b[1] + ny * o]], Math.max(1.6, w * 0.26), 'pad-hl')];
+};
 const circ = (p, r, c = 'plate') => ({ k: 'circle', x: p[0], y: p[1], r, c });
-const dumbbell = (p) => [circ(p, 11), circ(p, 4.5, 'plate-in')];
-const barbell = (p) => [circ(p, 19), circ(p, 6.5, 'plate-in')];
-const handle = (p) => [circ(p, 4.5, 'eq')];
-const cableLine = (a, b) => line([a, b], 1.8, 'cable');
-const pulley = (p) => [circ(p, 8, 'eq'), circ(p, 3, 'plate-in')];
+const hex = (p, r) => ({ k: 'poly', c: 'plate', pts: Array.from({ length: 6 }, (_, i) => [p[0] + Math.cos((i * 60 + 30) * Math.PI / 180) * r, p[1] + Math.sin((i * 60 + 30) * Math.PI / 180) * r]) });
+const dumbbell = (p) => [hex(p, 12.5), circ(p, 7.2, 'rim'), circ(p, 3.6, 'plate-in')];
+const barbell = (p) => [circ(p, 21, 'rim'), circ(p, 18, 'plate'), circ(p, 8.5, 'eq'), circ(p, 3.4, 'plate-in')];
+const handle = (p) => [circ(p, 5.2, 'eq'), circ(p, 2.2, 'plate-in')];
+const cableLine = (a, b) => line([a, b], 1.7, 'cable');
+const pulley = (p) => [circ(p, 9, 'eq'), circ(p, 6.2, 'eq-hl'), circ(p, 2.6, 'plate-in')];
 const tag = (x, y, s) => ({ k: 'text', x, y, s });
+const guide = (a, b) => line([a, b], 1.6, 'guide', { dash: '5 5', cap: 'butt' });
+// joint-angle callout: arc at v between the directions to p1 and p2
+const angle = (v, p1, p2, label, r = 22) => {
+  const a1 = Math.atan2(p1[1] - v[1], p1[0] - v[0]) * 180 / Math.PI; const a2 = Math.atan2(p2[1] - v[1], p2[0] - v[0]) * 180 / Math.PI;
+  const da = ((a2 - a1 + 540) % 360) - 180;
+  return { k: 'arc', cx: v[0], cy: v[1], r, a0: a1, da, label: label ?? `${Math.round(Math.abs(da))}°` };
+};
+// weight stack column (cable machines)
+const stack = (x, top, bottom, w = 24) => {
+  const out = [{ k: 'rrect', x, y: (top + bottom) / 2, w, h: bottom - top, r: 2, c: 'stack' }];
+  for (let y = top + 8; y < bottom - 4; y += 9) out.push(line([[x - w / 2 + 2, y], [x + w / 2 - 2, y]], 1.2, 'eq-hl', { cap: 'butt' }));
+  return out;
+};
 
 // flat bench: pad surface at y = -top
 const flatBench = (x0, x1, top = 58) => [
-  rod([x0 + 14, -top + 8], [x0 + 14, 0], 5), rod([x1 - 14, -top + 8], [x1 - 14, 0], 5),
-  pad([x0, -top + 5], [x1, -top + 5], 10),
+  rod([x0 + 16, -top + 8], [x0 + 16, -3], 5), rod([x1 - 16, -top + 8], [x1 - 16, -3], 5),
+  line([[x0 + 6, -2], [x0 + 28, -2]], 4, 'eq'), line([[x1 - 28, -2], [x1 - 6, -2]], 4, 'eq'),
+  pad([x0 + 5, -top + 5], [x1 - 5, -top + 5], 11),
 ];
 // point at distance s along the torso and o to its BACK side (used for back pads)
 const alongTorso = (H, torso, s, o) => {
   const a = add(H, torso, s);
   return add(a, torso - 90, o);
 };
-const backPad = (j, torso, s0 = -16, s1 = 130, o = 21) => pad(alongTorso(j.H, torso, s0, o), alongTorso(j.H, torso, s1, o), 10);
-const seat = (x0, x1, top = 62) => [pad([x0, -top + 5], [x1, -top + 5], 10), rod([(x0 + x1) / 2, -top + 10], [(x0 + x1) / 2, 0], 6)];
+const backPad = (j, torso, s0 = -16, s1 = 130, o = 21) => pad(alongTorso(j.H, torso, s0, o), alongTorso(j.H, torso, s1, o), 11);
+const seat = (x0, x1, top = 62) => [
+  rod([(x0 + x1) / 2, -top + 10], [(x0 + x1) / 2, -3], 6),
+  line([[(x0 + x1) / 2 - 20, -2], [(x0 + x1) / 2 + 20, -2]], 5, 'eq'),
+  pad([x0, -top + 5], [x1, -top + 5], 11),
+];
 
 export const SCENES = {};
 const def = (id, scene) => { SCENES[id] = { name: scene.name || id, ...scene }; };
@@ -192,7 +224,7 @@ def('machine-lateral-raise', {
 
 // ---- triceps
 const pushdown = (fore) => ({ ankle: [0, -9], leg: [92, 90], torso: -80, foot: 0, arm: [93, fore], head: -6 });
-const highCable = [rod([76, 0], [76, -300], 7), rod([76, -300], [30, -300], 6), ...pulley([34, -292])];
+const highCable = [...stack(95, -280, -22, 20), rod([76, 0], [76, -300], 7), rod([76, -300], [30, -300], 6), ...pulley([34, -292])];
 def('triceps-pushdown', {
   name: 'Triceps cable pushdown', muscles: ['triceps'],
   note: 'Elbows stay pinned at your sides the whole time.',
@@ -235,16 +267,16 @@ def('db-kickback', {
 
 // ======================================================================= PULL
 const dumbbellSide = (p) => [
-  line([[p[0] - 15, p[1]], [p[0] + 15, p[1]]], 5, 'eq'),
-  line([[p[0] - 15, p[1] - 10], [p[0] - 15, p[1] + 10]], 7, 'plate'),
-  line([[p[0] + 15, p[1] - 10], [p[0] + 15, p[1] + 10]], 7, 'plate'),
+  line([[p[0] - 14, p[1]], [p[0] + 14, p[1]]], 4.4, 'eq'),
+  { k: 'rrect', x: p[0] - 17, y: p[1], w: 8, h: 22, r: 3, c: 'plate' }, { k: 'rrect', x: p[0] + 17, y: p[1], w: 8, h: 22, r: 3, c: 'plate' },
+  { k: 'rrect', x: p[0] - 17, y: p[1], w: 3, h: 15, r: 1.5, c: 'rim' }, { k: 'rrect', x: p[0] + 17, y: p[1], w: 3, h: 15, r: 1.5, c: 'rim' },
 ];
 
 const pulldownPose = (arm, uaS, torso = -100) => ({ hip: [0, -76], torso, ankle: [60, -9], knee: -1, foot: 0, arm, uaS, head: 0 });
 const pulldownRig = (j) => {
   const top = [24, -312];
   return {
-    back: [rod([70, 0], [70, -326], 7), rod([70, -326], [16, -326], 6), ...pulley(top), ...seat(-24, 30),
+    back: [...stack(90, -300, -22, 20), rod([70, 0], [70, -326], 7), rod([70, -326], [16, -326], 6), ...pulley(top), ...seat(-24, 30),
       pad([j.K[0] - 22, j.K[1] - 15], [j.K[0] + 4, j.K[1] - 15], 9)],
     front: [cableLine(top, j.W), circ(j.W, 5, 'eq')], track: j.W,
   };
@@ -277,8 +309,8 @@ def('seated-cable-row', {
     { pose: rowPose(-95, [162, 4]), label: 'Finish', cue: 'Row the handle to your lower ribs and squeeze your shoulder blades together.' },
   ],
   draw: (j) => ({
-    back: [line([[-34, -6], [214, -6]], 6, 'eq'), ...seat(-24, 24, 30).slice(0, 1), rod([132, -34], [132, -84], 7), rod([214, 0], [214, -128], 7), ...pulley([214, -112])],
-    front: [cableLine([214, -112], j.W), ...handle(j.W)], track: j.W,
+    back: [line([[-34, -6], [176, -6]], 6, 'eq'), ...seat(-24, 24, 30).slice(0, 1), rod([132, -34], [132, -84], 7), rod([176, 0], [176, -128], 7), ...pulley([176, -112])],
+    front: [cableLine([176, -112], j.W), ...handle(j.W)], track: j.W,
   }),
 });
 
@@ -295,7 +327,7 @@ def('machine-row', {
   }),
 });
 
-const chestRow = (arm, uaS) => ({ hip: [0, -96], torso: -50, ankle: [-62, -9], knee: -1, foot: 0, arm, uaS, head: -22 });
+const chestRow = (arm, uaS) => ({ hip: [0, -96], torso: -50, ankle: [-76, -9], knee: -1, foot: 0, arm, uaS, head: -22 });
 def('chest-supported-row', {
   name: 'Chest-supported row', muscles: ['back', 'biceps'],
   note: 'Chest stays on the pad so your lower back does no work.',
@@ -336,7 +368,7 @@ def('face-pull', {
     { pose: { ankle: [0, -9], leg: [90, 90], torso: -94, foot: 0, arm: [-3, -3] }, label: 'Start', cue: 'Arms extended, rope at chest height, ribs down.' },
     { pose: { ankle: [0, -9], leg: [90, 90], torso: -94, foot: 0, arm: [172, -28], uaS: 0.62, faS: 0.95 }, label: 'Finish', cue: 'Pull the rope toward your face, elbows high, rotating your hands apart.' },
   ],
-  draw: (j) => ({ back: [rod([176, 0], [176, -250], 7), ...pulley([172, -214])], front: [cableLine([172, -214], j.W), ...handle(j.W)], track: j.W }),
+  draw: (j) => ({ back: [...stack(196, -230, -22, 20), rod([176, 0], [176, -250], 7), ...pulley([172, -214])], front: [cableLine([172, -214], j.W), ...handle(j.W)], track: j.W }),
 });
 
 // ---- biceps
@@ -366,7 +398,7 @@ def('cable-curl', {
     { pose: { ankle: [0, -9], leg: [90, 90], torso: -90, foot: 0, arm: [95, 88] }, label: 'Start', cue: 'Arms extended, handle low, elbows at your sides.' },
     { pose: { ankle: [0, -9], leg: [90, 90], torso: -90, foot: 0, arm: [95, -72] }, label: 'Finish', cue: 'Curl the handle toward your shoulders; keep elbows fixed.' },
   ],
-  draw: (j) => ({ back: [rod([96, 0], [96, -40], 7), ...pulley([96, -22])], front: [cableLine([96, -22], j.W), ...handle(j.W)], track: j.W }),
+  draw: (j) => ({ back: [...stack(114, -210, -22, 20), rod([96, 0], [96, -40], 7), ...pulley([96, -22])], front: [cableLine([96, -22], j.W), ...handle(j.W)], track: j.W }),
 });
 
 // ---- rear delts (front view)
@@ -435,7 +467,7 @@ def('hack-squat', {
 
 const legPressPose = (d) => {
   const hip = [0, -64];
-  return { hip, torso: -128, ankle: add(hip, -35, d), knee: -1, foot: -35 + 90 - 90, arm: [-100, -60], uaS: 0.5, faS: 0.5, head: 8 };
+  return { hip, torso: -128, ankle: add(hip, -35, d), knee: -1, foot: -35 + 90 - 90, arm: [78, 8], uaS: 0.75, faS: 0.75, head: 8 };
 };
 def('leg-press', {
   name: 'Leg press', muscles: ['quads', 'glutes'],
@@ -481,8 +513,8 @@ def('back-extension', {
   name: 'Back extension', muscles: ['hamstrings', 'glutes', 'back'],
   note: '45° bench; stop when your body is in one straight line.',
   frames: [
-    { pose: { hip: [0, -92], torso: 78, leg: [-135, -135], foot: -20, arm: [78, 78], uaS: 0.9, head: 14 }, label: 'Start', cue: 'Hinge forward at the hips with a flat back, hips on the pad.' },
-    { pose: { hip: [0, -92], torso: 45, leg: [-135, -135], foot: -20, arm: [45, 45], uaS: 0.9, head: 4 }, label: 'Finish', cue: 'Squeeze your glutes to rise until your body forms a straight line. Do not over-arch.' },
+    { pose: { hip: [0, -102], torso: 62, leg: [-135, -135], foot: -20, arm: [78, 78], uaS: 0.9, head: 14 }, label: 'Start', cue: 'Hinge forward at the hips with a flat back, hips on the pad.' },
+    { pose: { hip: [0, -102], torso: 45, leg: [-135, -135], foot: -20, arm: [45, 45], uaS: 0.9, head: 4 }, label: 'Finish', cue: 'Squeeze your glutes to rise until your body forms a straight line. Do not over-arch.' },
   ],
   draw: (j) => {
     const a = add(add(j.H, -135, -6), 135, 24); const b = add(add(j.H, -135, 78), 135, 24);
@@ -537,7 +569,7 @@ const calfPose = (f) => {
 };
 const calfRig = (j) => ({
   back: [line([[-8, -11], [52, -11]], 10, 'eq'), rod([-40, 0], [-40, -262], 8), rod([-40, -262], [j.S[0] - 4, -262], 8)],
-  front: [circ([j.S[0] - 1, j.S[1] - 3], 11, 'pad')], track: j.A,
+  front: [{ k: 'rrect', x: j.S[0] - 1, y: j.S[1] - 7, w: 26, h: 13, r: 6, c: 'pad' }], track: j.A,
 });
 def('calf-raise', {
   name: 'Calf raise', muscles: ['calves'],
@@ -635,3 +667,25 @@ def('reverse-lunge', {
   ],
   draw: (j) => ({ back: [], front: dumbbell(j.W), track: j.H }),
 });
+
+// ======================================================================= FORM CALLOUTS
+// Joint angles (measured from the drawn pose) and straight-line guides on the positions where form matters most.
+const callouts = {
+  'push-up': (j) => [guide(j.S, j.A), tag((j.S[0] + j.A[0]) / 2 - 14, Math.min(j.S[1], j.C[1]) - 24, 'Straight line')],
+  'romanian-deadlift': (j, i) => (i === 1 ? [guide(j.H, add(j.H, Math.atan2(j.C[1] - j.H[1], j.C[0] - j.H[0]) * 180 / Math.PI, 118)), tag(j.C[0] - 10, j.C[1] - 28, 'Flat back')] : []),
+  'db-romanian-deadlift': (j, i) => (i === 1 ? [guide(j.H, add(j.H, Math.atan2(j.C[1] - j.H[1], j.C[0] - j.H[0]) * 180 / Math.PI, 118)), tag(j.C[0] - 10, j.C[1] - 28, 'Flat back')] : []),
+  'hip-thrust': (j, i) => (i === 1 ? [guide(j.S, j.K), angle(j.K, j.H, j.A, undefined, 20), tag((j.S[0] + j.K[0]) / 2, Math.min(j.S[1], j.H[1]) - 40, 'Straight line')] : []),
+  'machine-hip-thrust': (j, i) => (i === 1 ? [guide(j.S, j.K), angle(j.K, j.H, j.A, undefined, 20)] : []),
+  'glute-bridge': (j, i) => (i === 1 ? [guide(j.S, j.K), tag((j.S[0] + j.K[0]) / 2, Math.min(j.S[1], j.H[1]) - 24, 'Straight line')] : []),
+  'back-extension': (j, i) => (i === 1 ? [guide(j.A, add(j.A, Math.atan2(j.C[1] - j.A[1], j.C[0] - j.A[0]) * 180 / Math.PI, 250))] : []),
+  'split-squat': (j, i) => (i === 1 ? [angle(j.K, j.H, j.A, undefined, 20), angle(j.K2, j.H, j.A2, undefined, 20)] : []),
+  'reverse-lunge': (j, i) => (i === 1 ? [angle(j.K, j.H, j.A, undefined, 20), angle(j.K2, j.H, j.A2, undefined, 20)] : []),
+  'bulgarian-split-squat': (j, i) => (i === 1 ? [angle(j.K, j.H, j.A, undefined, 20)] : []),
+  'leg-press': (j, i) => (i === 0 ? [angle(j.K, j.H, j.A, undefined, 20)] : []),
+  'leg-extension': (j, i) => (i === 0 ? [angle(j.K, j.H, j.A, undefined, 20)] : []),
+  'seated-leg-curl': (j, i) => (i === 1 ? [angle(j.K, j.H, j.A, undefined, 20)] : []),
+  'db-kickback': (j, i) => (i === 0 ? [angle(j.E, j.S, j.W, undefined, 18)] : []),
+  'triceps-pushdown': (j, i) => (i === 0 ? [angle(j.E, j.S, j.W, undefined, 17)] : []),
+  'single-arm-db-row': (j) => [guide(j.H, add(j.H, Math.atan2(j.C[1] - j.H[1], j.C[0] - j.H[0]) * 180 / Math.PI, 118)), tag(j.C[0] + 6, j.C[1] - 26, 'Flat back')],
+};
+for (const [id, fn] of Object.entries(callouts)) if (SCENES[id]) SCENES[id].ann = fn;
