@@ -1,0 +1,11 @@
+{
+  "name": "fitness-command-center",
+  "private": true,
+  "type": "module",
+  "description": "75-day training dashboard — static web app, no runtime dependencies.",
+  "scripts": {
+    "start": "python3 -m http.server 8765 --bind 127.0.0.1",
+    "test": "node --test tests/*.test.mjs",
+    "test:e2e": "node tests/e2e.cjs"
+  }
+}
