@@ -158,7 +158,25 @@ export function cardHead(title, right) {
   return h('div', { class: 'card-head' }, h('h2', { class: 'card-title' }, title), right || null);
 }
 
-export function downloadFile(filename, content, mime) {
+// Offers a generated file to the user. Resolves true only when it was actually saved.
+// - Standalone page: normal browser download.
+// - Hosted in a viewer frame that blocks downloads: uses the viewer's `downloads`
+//   capability when granted, otherwise shows the text so it can be copied.
+export async function downloadFile(filename, content, mime) {
+  const hosted = typeof window !== 'undefined' && window.claude && typeof window.claude.use === 'function';
+  if (hosted) {
+    let dl = null;
+    try { dl = await window.claude.use('downloads'); } catch { dl = null; }
+    if (dl) {
+      try { await dl.save({ filename, data: content }); return true; } catch (e) {
+        if (e?.code === 'declined') return false;
+        if (e?.code === 'host_unavailable') { toast('This app can\'t save files. Open the page in a browser to export.', { kind: 'error', timeout: 6000 }); return false; }
+        // anything else: fall through to the copy view
+      }
+    }
+    showCopyExport(filename, content);
+    return false;
+  }
   const blob = new Blob([content], { type: mime });
   const url = URL.createObjectURL(blob);
   const a = h('a', { href: url, download: filename });
@@ -166,6 +184,25 @@ export function downloadFile(filename, content, mime) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return true;
+}
+
+function showCopyExport(filename, content) {
+  const area = h('textarea', { class: 'input export-area', readonly: true, rows: 8, 'aria-label': filename }, content);
+  openModal({
+    title: 'Copy your export',
+    body: h('div', { class: 'stack' },
+      h('p', { class: 'muted small' }, `Saving files isn't available here. Copy this text and paste it into a file named ${filename} on your device.`),
+      area),
+    actions: [{ label: 'Close' }, {
+      label: 'Copy to clipboard', kind: 'primary',
+      onClick: async () => {
+        try { await navigator.clipboard.writeText(content); toast('Copied', { kind: 'success' }); return true; } catch {
+          area.focus(); area.select(); toast('Press Ctrl/⌘+C to copy the selected text'); return false;
+        }
+      },
+    }],
+  });
 }
 
 export function pickFile(accept) {

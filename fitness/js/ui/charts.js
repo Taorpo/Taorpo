@@ -31,7 +31,7 @@ function chartShell(ariaLabel, draw) {
   let lastW = 0;
   const redraw = () => {
     const w = Math.floor(root.clientWidth);
-    if (!w || w === lastW) return;
+    if (w < 120 || w === lastW) return; // not laid out yet (or collapsed): wait for a real width
     lastW = w;
     root.querySelector('svg')?.remove();
     draw(root, tip, w);

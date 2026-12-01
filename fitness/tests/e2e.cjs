@@ -43,12 +43,12 @@ const check = (name, ok, extra = '') => { results.push(`${ok ? 'PASS' : 'FAIL'} 
   check('3 prescribed sets for chest press', (await c0().locator('.set-row').count()) === 3);
   await row(0).locator('.num-input').nth(0).fill('25');
   await row(0).locator('.num-input').nth(1).fill('10');
-  await row(0).locator('.done-btn').click();
+  await row(0).locator('.done-btn').click(); await p.waitForTimeout(150);
   await p.waitForTimeout(200);
   check('rest timer appears after set', await p.isVisible('.rest-timer'));
   check('next set weight auto-filled', (await row(1).locator('.num-input').nth(0).inputValue()) === '25');
   check('next set reps placeholder = 10', (await row(1).locator('.num-input').nth(1).getAttribute('placeholder')) === '10');
-  await row(1).locator('.done-btn').click(); // one-tap accept placeholder
+  await row(1).locator('.done-btn').click(); await p.waitForTimeout(150); // one-tap accept placeholder
   check('one-tap done uses placeholder reps', (await row(1).locator('.num-input').nth(1).inputValue()) === '10');
   await row(2).locator('.num-input').nth(1).fill('9');
   await row(2).locator('.done-btn').click();

@@ -65,6 +65,14 @@ fitness/
 
 **Storage.** Data lives in `localStorage` under namespaced, versioned keys (`fcc.v1.*`). Each workout is its own key (`fcc.v1.w.YYYY-MM-DD`), so saving one day can never overwrite another, and there is at most one record per date. Every read is validated by `schema.js`. Unreadable data is set aside under a `corrupt.*` key rather than overwritten. Every write is checked, and failures (for example, storage full) are shown immediately. Weights are stored in the unit they were logged in and converted for display. Changes made in another tab are picked up automatically.
 
+## Single-file build (for hosts that serve one page)
+
+```bash
+node tools/build-single-file.mjs out.html   # inline CSS + one inline script, no dependencies
+```
+
+In a hosted viewer that blocks direct downloads, exports use the viewer's `downloads` capability when available and otherwise show the text to copy. The hosted build follows the viewer's light/dark setting by default.
+
 ## Tests
 
 ```bash

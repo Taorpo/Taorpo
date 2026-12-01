@@ -52,15 +52,19 @@ function parseHash() {
 
 export function navigate(hash, { replace = false } = {}) {
   const target = hash.startsWith('#') ? hash : `#/${hash}`;
-  if (replace) history.replaceState(null, '', target);
-  else if (location.hash !== target) { location.hash = target; return; }
+  if (replace) {
+    try { history.replaceState(null, '', target); } catch { location.hash = target; return; }
+  } else if (location.hash !== target) { location.hash = target; return; }
   render();
 }
 
 function applyTheme() {
   const { theme } = store.getSettings();
   const root = document.documentElement;
-  if (theme === 'system') delete root.dataset.theme; else root.dataset.theme = theme;
+  // 'system' leaves the attribute to whoever hosts the page (or to the OS preference).
+  if (theme === 'system') {
+    if (root.dataset.fccTheme) { delete root.dataset.theme; delete root.dataset.fccTheme; }
+  } else { root.dataset.theme = theme; root.dataset.fccTheme = '1'; }
   const dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0d0e10' : '#f4f5f6');
 }
@@ -154,6 +158,8 @@ applyTheme();
 render();
 restoreTimer();
 
-if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-  navigator.serviceWorker.register('./sw.js').catch(() => { /* offline support is optional */ });
-}
+try {
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !window.claude) {
+    navigator.serviceWorker.register('./sw.js').catch(() => { /* offline support is optional */ });
+  }
+} catch { /* sandboxed frames refuse service workers; offline support is optional */ }

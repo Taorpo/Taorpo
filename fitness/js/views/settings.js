@@ -76,17 +76,17 @@ export function render(ctx) {
     h('div', { class: 'btn-row' },
       h('button', {
         type: 'button', class: 'btn btn-primary',
-        onclick: () => {
-          downloadFile(`fitness-command-center-backup-${todayISO()}.json`, JSON.stringify(buildExport(store), null, 2), 'application/json');
-          toast('Backup downloaded', { kind: 'success' });
+        onclick: async () => {
+          const saved = await downloadFile(`fitness-command-center-backup-${todayISO()}.json`, JSON.stringify(buildExport(store), null, 2), 'application/json');
+          if (saved) toast('Backup saved', { kind: 'success' });
         },
       }, icon('download', 16), 'Export all data (JSON)'),
       h('button', {
         type: 'button', class: 'btn btn-secondary',
-        onclick: () => {
+        onclick: async () => {
           if (!counts.sessions) { toast('No workouts to export yet'); return; }
-          downloadFile(`fitness-command-center-workouts-${todayISO()}.csv`, buildWorkoutCSV(store), 'text/csv');
-          toast('Workout CSV downloaded', { kind: 'success' });
+          const saved = await downloadFile(`fitness-command-center-workouts-${todayISO()}.csv`, buildWorkoutCSV(store), 'text/csv');
+          if (saved) toast('Workout CSV saved', { kind: 'success' });
         },
       }, icon('download', 16), 'Export workouts (CSV)'),
       h('button', { type: 'button', class: 'btn btn-secondary', onclick: () => importFlow(ctx) }, icon('upload', 16), 'Import backup')),
