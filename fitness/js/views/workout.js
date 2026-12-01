@@ -13,6 +13,7 @@ import {
 import { exerciseHistory } from '../model/analytics.js';
 import { toast, openModal, confirmDialog, progressBar, emptyState, field } from '../ui/components.js';
 import { pickExercise } from '../ui/picker.js';
+import { exerciseFigure, hasIllustration } from '../ui/illustration.js';
 import { openCardioForm } from '../ui/cardioForm.js';
 import { startRest, stop as stopRest } from '../ui/timer.js';
 import { startDateCard } from './overview.js';
@@ -305,6 +306,7 @@ export function render(ctx) {
         },
       }, icon('minus', 16), 'Remove set') : null,
       !notesOpen ? h('button', { type: 'button', class: 'btn btn-ghost btn-sm', onclick: () => { uiState.notesOpen.add(entry.id); rerenderCard(); } }, icon('note', 16), 'Note') : null,
+      (hasIllustration(ex.id) || ex.instructions?.length) ? h('button', { type: 'button', class: 'btn btn-ghost btn-sm', onclick: showForm }, icon('info', 16), 'Form') : null,
       h('a', { class: 'btn btn-ghost btn-sm', href: `#/library/${encodeURIComponent(ex.id)}` }, icon('chart', 16), 'History')));
     if (notesOpen) cardEl.append(notesEl);
     return cardEl;
@@ -319,6 +321,7 @@ export function render(ctx) {
           item('swap', 'Swap exercise', swap),
           item('skip', entry.skipped ? 'Undo skip' : 'Skip this exercise', () => { entry.skipped = !entry.skipped; changed(); rerenderCard(); }),
           item('plus', 'Add a set', () => { entry.sets.push(emptySet()); changed(); rerenderCard(); }),
+          (hasIllustration(ex.id) || ex.instructions?.length) ? item('info', 'Form guide', showForm) : null,
           item('history', 'Recent history', quickHistory),
           item('book', 'Exercise details', () => ctx.navigate(`#/library/${encodeURIComponent(ex.id)}`)),
           index > 0 ? item('up', 'Move up', () => move(-1)) : null,
@@ -371,6 +374,19 @@ export function render(ctx) {
         changed(); rerenderCard();
         toast(isRestore ? `Restored ${picked.name}` : `Swapped to ${picked.name}${remember ? ' for future workouts' : ''}`, { kind: 'success' });
       }
+    }
+
+    function showForm() {
+      const fig = exerciseFigure(ex.id);
+      openModal({
+        title: ex.name,
+        size: 'modal-wide',
+        body: h('div', { class: 'stack' },
+          fig,
+          ex.instructions?.length ? h('ol', { class: 'steps' }, ex.instructions.map((s) => h('li', null, s))) : null,
+          !fig && !ex.instructions?.length ? h('p', { class: 'muted' }, 'No form notes for this exercise yet.') : null),
+        actions: [{ label: 'Exercise details', onClick: () => ctx.navigate(`#/library/${encodeURIComponent(ex.id)}`) }, { label: 'Close', kind: 'primary' }],
+      });
     }
 
     function quickHistory() {

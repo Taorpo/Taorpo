@@ -6,6 +6,7 @@ import { uid } from '../lib/format.js';
 import { isLoggedSet } from '../model/sessions.js';
 import { pageHeader, emptyState, field, openModal, toast, confirmDialog, select } from '../ui/components.js';
 import { exercisePanel } from '../ui/exercisePanel.js';
+import { exerciseFigure } from '../ui/illustration.js';
 
 const state = { q: '', muscle: 'all', equipment: 'all', show: 'all' };
 
@@ -101,6 +102,9 @@ function detail(ctx, id) {
   const u = usage(id, store);
   page.append(back, pageHeader(ex.name, `${ex.muscle} · ${ex.equipment}${ex.perSide ? ' · reps logged per side' : ''}${ex.weighted === false ? ' · bodyweight (no volume)' : ''}`,
     ex.custom ? h('button', { type: 'button', class: 'btn btn-secondary', onclick: () => editCustom(ctx, ex) }, icon('edit', 16), 'Edit') : null));
+
+  const figure = exerciseFigure(id);
+  if (figure) page.append(h('section', { class: 'card' }, h('div', { class: 'card-head' }, h('h2', { class: 'card-title' }, 'Form guide'), h('span', { class: 'muted small' }, 'Start and finish positions')), figure));
 
   const notes = h('textarea', { class: 'input', rows: 3, placeholder: 'Personal notes — setup, seat position, cues that work for you' }, meta.notes || '');
   const saveNotes = debounce(() => { if (store.setExerciseMeta(id, { notes: notes.value.trim() })) noteState.textContent = 'Saved'; }, 500);

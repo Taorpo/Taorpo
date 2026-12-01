@@ -209,3 +209,32 @@ test('CSV export escapes and neutralises formulas', () => {
   assert.ok(lines[1].includes(`"'=HYPERLINK(""x""), ""quoted"""`));
   assert.equal(sessionProgress(store.getSession('2026-11-01')).done, 1);
 });
+
+// ---- exercise illustrations
+import { BUILTIN_EXERCISES } from '../js/data/program.js';
+import { SCENES } from '../js/data/illustrations.js';
+import { solveSide, solveFront, LEN, dist } from '../js/lib/rig.js';
+
+test('illustrations: every built-in exercise has a scene with two valid frames', () => {
+  for (const ex of BUILTIN_EXERCISES) {
+    const sc = SCENES[ex.id];
+    assert.ok(sc, `missing illustration for ${ex.id}`);
+    assert.equal(sc.frames.length, 2, ex.id);
+    assert.ok(Array.isArray(sc.muscles) && sc.muscles.length, `${ex.id} needs target muscles`);
+    sc.frames.forEach((f, i) => {
+      const j = sc.view === 'front' ? solveFront(f.pose) : solveSide(f.pose);
+      for (const [k, p] of Object.entries(j)) assert.ok(p.every(Number.isFinite), `${ex.id} frame ${i} joint ${k} is not finite`);
+      const props = sc.draw(j, i);
+      for (const d of [...(props.back || []), ...(props.front || [])]) {
+        const pts = d.pts || [[d.x, d.y]];
+        assert.ok(pts.every((q) => q.every(Number.isFinite)), `${ex.id} frame ${i} has a non-finite prop`);
+      }
+      if (sc.view !== 'front') {
+        assert.ok(dist(j.H, j.A) <= LEN.th + LEN.sh + 0.5, `${ex.id} frame ${i}: ankle out of reach`);
+        assert.ok(j.A[1] <= 0 && j.T[1] <= 6, `${ex.id} frame ${i}: foot below the floor`);
+      }
+    });
+  }
+  const unknown = Object.keys(SCENES).filter((id) => !BUILTIN_EXERCISES.some((e) => e.id === id));
+  assert.deepEqual(unknown, []);
+});

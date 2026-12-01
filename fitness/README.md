@@ -37,6 +37,7 @@ The same movement appearing on two days shares one exercise identity, and theref
 - **Exercise history and records.** Each exercise shows every logged session set by set, along with heaviest set, most reps, best session volume, a trend summary and progress charts. History is keyed by a permanent exercise id, so swapping, editing or reprogramming never detaches it.
 - **Analytics.** Filter by date range, workout type, program days or phase, and exercise. Shows totals, sets and volume per program week, a per-exercise list with sparklines, and drill-down charts (top weight / volume / reps). Everything is computed only from sets marked complete. Volume (weight × reps) is skipped for bodyweight exercises.
 - **Calendar.** A 75-day grid laid out in program weeks, showing completed, in-progress, recovery, rest and cardio days. Tap a day for its details, then open or edit its log. Missed days are shown neutrally ("Not logged"), never as failures.
+- **Form guides.** Every built-in exercise has start and finish illustrations: a posable figure drawn with the actual equipment, movement arrows and the target muscles highlighted. They are original vector drawings (not photos), generated from joint angles in `js/data/illustrations.js` and `js/lib/rig.js`, so they scale cleanly and follow light/dark mode. Open them from the **Form** button on any exercise in the logger, or from the Library page. Custom exercises can use their own instructions and reference link.
 - **Exercise library.** 47 built-in exercises with instructions and substitutes. Search, filter by muscle or equipment, add personal notes and a demo link (video/image URL), and create, edit or hide custom exercises (hiding keeps their history).
 - **Habits and cardio.** Editable habit list with daily check-offs, date navigation and a 7-day summary, with no streaks. The cardio log records type, duration, distance and notes; there are no calorie fields.
 - **Settings.** Start date, restart program (history is kept), lb/kg units, dark/light/system theme and rest timer options. Backup and restore: JSON export, CSV export of every set, and JSON import (merge or replace) with validation. There is an automatic restore point before risky operations, and a confirmation step for deleting all data.
@@ -76,8 +77,8 @@ In a hosted viewer that blocks direct downloads, exports use the viewer's `downl
 ## Tests
 
 ```bash
-npm test                 # 14 unit tests: cycle maths, persistence, analytics, backup/import, CSV
-npm start & npm run test:e2e   # 77 browser checks (needs Playwright installed)
+npm test                 # 15 unit tests: cycle maths, persistence, analytics, backup/import, CSV, illustration geometry
+npm start & npm run test:e2e   # 80 browser checks (needs Playwright installed)
 ```
 
 The end-to-end test drives a full gym session on an emulated iPhone. It covers setup, logging, steppers, one-tap sets, add/remove sets, swap and skip, notes, finishing, reload and browser-restart persistence, previous performance, remembered substitutions, recovery and rest days, calendar, analytics (totals checked against hand-computed values), chart interaction, library search and custom exercises, habits, cardio, JSON/CSV export, malformed import, delete-all, restore by import, merge without duplicates, delete with undo, no horizontal overflow at 390px and 360px, light theme, and zero console errors.
@@ -87,5 +88,5 @@ The end-to-end test drives a full gym session on an emulated iPhone. It covers s
 - Data is stored per browser, per device. Nothing syncs between your phone and laptop. Use Export/Import to move data, and export a backup regularly. Clearing site data or using a private window erases it. The app requests persistent storage, but browsers can still evict it (Safari may remove it after about 7 days without visiting the site, unless the app is added to the home screen).
 - One workout record per calendar date.
 - The program template itself (exercises, set counts) is fixed in `js/data/program.js`. Per-day changes are done in the logger (add/remove sets, swap, add exercise), and persistent per-slot swaps are supported.
-- Demo visuals are links you add, not bundled images.
+- Illustrations are stylised diagrams of one representative set-up per exercise (e.g. standing vs seated, barbell vs dumbbell variants are noted in each caption). They show positions, not a full video. Custom exercises have no illustration; add a reference link instead.
 - After an update, the service worker serves the cached version on the first load and the new version on the next.

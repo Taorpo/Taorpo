@@ -218,9 +218,18 @@ const check = (name, ok, extra = '') => { results.push(`${ok ? 'PASS' : 'FAIL'} 
   await p.click('dialog button:has-text("Add exercise")');
   await p.waitForTimeout(300);
   check('custom exercise created', p.url().includes('#/library/custom-'));
+  check('custom exercise has no stock illustration', (await p.locator('.il-svg').count()) === 0);
   await p.goto(URL + '#/library/db-chest-press');
   await p.waitForTimeout(300);
   check('exercise detail history', (await p.locator('.hist-item').count()) === 2);
+  check('form guide shows start + finish illustrations', (await p.locator('.il-svg').count()) === 2);
+  check('illustrations contain real drawn geometry', (await p.locator('.il-svg line, .il-svg circle').count()) > 20);
+  await p.goto(URL + '#/workout/2026-11-24'); await p.waitForTimeout(300);
+  await p.locator('.ex-card').nth(1).locator('button:has-text("Form")').click();
+  await p.waitForSelector('dialog[open] .il-svg');
+  check('Form button opens illustrated guide in logger', (await p.locator('dialog[open] .il-svg').count()) === 2);
+  await p.click('dialog[open] button:has-text("Close")');
+  await p.goto(URL + '#/library/db-chest-press'); await p.waitForTimeout(300);
   await p.fill('.detail-grid textarea', 'Bench at 2nd notch');
   await p.waitForTimeout(700);
   await shot('exercise-detail');
