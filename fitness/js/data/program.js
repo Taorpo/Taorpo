@@ -74,12 +74,17 @@ export const BUILTIN_EXERCISES = [
     'Stand tall, palms facing forward.',
     'Curl the dumbbells up without swinging your torso.',
     'Lower fully under control.',
-  ], ['cable-curl', 'hammer-curl']),
+  ], ['seated-db-curl', 'cable-curl', 'hammer-curl']),
+  ex('seated-db-curl', 'Seated biceps curl', 'Arms', 'Dumbbells', [
+    'Sit upright on a bench with your back supported, feet flat, a dumbbell in each hand.',
+    'Keep your upper arms still against your sides and curl the dumbbells up, turning palms toward you.',
+    'Squeeze at the top, then lower fully under control without leaning back.',
+  ], ['db-curl', 'cable-curl', 'hammer-curl']),
   ex('hammer-curl', 'Hammer curl', 'Arms', 'Dumbbells', [
     'Hold dumbbells with palms facing each other.',
     'Curl up keeping elbows by your sides.',
     'Lower fully under control.',
-  ], ['db-curl', 'cable-curl']),
+  ], ['seated-db-curl', 'db-curl', 'cable-curl']),
 
   // Legs
   ex('back-squat', 'Barbell squat', 'Quads', 'Barbell', [
@@ -181,7 +186,7 @@ export const WORKOUTS = {
       slot('pull-2', 'seated-cable-row', 3, 8, 12),
       slot('pull-3', 'chest-supported-row', 2, 10, 12),
       slot('pull-4', 'reverse-fly', 2, 12, 15),
-      slot('pull-5', 'db-curl', 3, 10, 12),
+      slot('pull-5', 'seated-db-curl', 3, 10, 12),
       slot('pull-6', 'hammer-curl', 2, 10, 12),
     ],
   },

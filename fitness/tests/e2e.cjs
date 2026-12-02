@@ -6,6 +6,10 @@ const { chromium, devices } = require('playwright');
 const fs = require('fs');
 const OUT = process.argv[2] || require('os').tmpdir();
 const URL = process.env.APP_URL || 'http://127.0.0.1:8765/';
+// Dates are relative to today, so the suite is valid on any day: today is always Day 8 of the test program.
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const dayN = (n) => { const d = new Date(); d.setDate(d.getDate() + n - 8); return iso(d); };
+const D1 = dayN(1); const D2 = dayN(2); const D4 = dayN(4); const D7 = dayN(7);
 const results = [];
 const check = (name, ok, extra = '') => { results.push(`${ok ? 'PASS' : 'FAIL'} ${name}${extra ? ' — ' + extra : ''}`); };
 
@@ -24,7 +28,7 @@ const check = (name, ok, extra = '') => { results.push(`${ok ? 'PASS' : 'FAIL'} 
 
   await p.goto(URL);
   // 1. setup
-  await p.fill('.setup-card input[type=date]', '2026-11-24');
+  await p.fill('.setup-card input[type=date]', D1);
   await p.click('text=Start program');
   await p.waitForTimeout(300);
   check('dashboard shows Day 8', (await p.textContent('.hero-kicker')).includes('Day 8'));
@@ -33,7 +37,7 @@ const check = (name, ok, extra = '') => { results.push(`${ok ? 'PASS' : 'FAIL'} 
   await shot('overview');
 
   // 2. log Day 1
-  await p.goto(URL + '#/workout/2026-11-24');
+  await p.goto(URL + '#/workout/' + D1);
   await p.waitForTimeout(300);
   check('day 1 workout is Push', (await p.textContent('.workout-page .page-title')).trim() === 'Push');
   const cards = p.locator('.ex-card');
@@ -108,7 +112,7 @@ const check = (name, ok, extra = '') => { results.push(`${ok ? 'PASS' : 'FAIL'} 
   const state = await ctx.storageState();
   const ctx2 = await b.newContext({ ...devices['iPhone 13'], storageState: state });
   const p2 = await ctx2.newPage();
-  await p2.goto(URL + '#/workout/2026-11-24');
+  await p2.goto(URL + '#/workout/' + D1);
   await p2.waitForTimeout(400);
   check('persisted across browser restart', (await p2.locator('.ex-card').nth(0).locator('.ex-rx').textContent()).includes('3/3 done'));
   await ctx2.close();
@@ -132,7 +136,7 @@ const check = (name, ok, extra = '') => { results.push(`${ok ? 'PASS' : 'FAIL'} 
   if (await p.isVisible('.rest-timer')) { await p.click('.rest-close'); check('rest timer dismiss', !(await p.isVisible('.rest-timer'))); }
 
   // recovery day (day 4 = 11-27)
-  await p.goto(URL + '#/workout/2026-11-27');
+  await p.goto(URL + '#/workout/' + D4);
   await p.waitForTimeout(200);
   check('day 4 is recovery', (await p.textContent('.workout-page .page-title')).trim() === 'Active Recovery');
   await p.click('.check-card:has-text("Outdoor walk")');
@@ -146,14 +150,15 @@ const check = (name, ok, extra = '') => { results.push(`${ok ? 'PASS' : 'FAIL'} 
   await p.waitForTimeout(200);
   await shot('recovery');
   // rest day 7 (11-30)
-  await p.goto(URL + '#/workout/2026-11-30');
+  await p.goto(URL + '#/workout/' + D7);
   await p.waitForTimeout(200);
   check('day 7 rest', (await p.textContent('.rest-card')).includes('Rest day'));
 
   // switch workout type on a day with data -> confirm
-  await p.goto(URL + '#/workout/2026-11-25');
+  await p.goto(URL + '#/workout/' + D2);
   await p.waitForTimeout(200);
   check('day 2 pull', (await p.textContent('.workout-page .page-title')).trim() === 'Pull');
+  check('pull day lists the seated biceps curl (3 sets)', (await p.locator('.ex-card').nth(4).locator('.ex-name').textContent()) === 'Seated biceps curl' && (await p.locator('.ex-card').nth(4).locator('.set-row').count()) === 3);
   await p.selectOption('.workout-title-actions select', 'legsA');
   await p.waitForTimeout(200);
   check('switch workout type (no data)', (await p.textContent('.workout-page .page-title')).trim() === 'Legs A');
@@ -176,7 +181,7 @@ const check = (name, ok, extra = '') => { results.push(`${ok ? 'PASS' : 'FAIL'} 
   await shot('calendar');
   await p.click('.cal-detail a:has-text("View / edit log")');
   await p.waitForTimeout(200);
-  check('calendar -> edit historical record', p.url().includes('#/workout/2026-11-24'));
+  check('calendar -> edit historical record', p.url().includes('#/workout/' + D1));
 
   // 6. analytics
   await p.goto(URL + '#/analytics');
@@ -224,7 +229,7 @@ const check = (name, ok, extra = '') => { results.push(`${ok ? 'PASS' : 'FAIL'} 
   check('exercise detail history', (await p.locator('.hist-item').count()) === 2);
   check('form guide shows start + finish illustrations', (await p.locator('.il-svg').count()) === 2);
   check('illustrations contain real drawn geometry', (await p.locator('.il-svg line, .il-svg circle').count()) > 20);
-  await p.goto(URL + '#/workout/2026-11-24'); await p.waitForTimeout(300);
+  await p.goto(URL + '#/workout/' + D1); await p.waitForTimeout(300);
   await p.locator('.ex-card').nth(1).locator('button:has-text("Form")').click();
   await p.waitForSelector('dialog[open] .il-svg');
   check('Form button opens illustrated guide in logger', (await p.locator('dialog[open] .il-svg').count()) === 2);
@@ -290,7 +295,7 @@ const check = (name, ok, extra = '') => { results.push(`${ok ? 'PASS' : 'FAIL'} 
   check('history intact after restore', (await p.locator('.hist-item').count()) === 2);
 
   // delete a workout + undo
-  await p.goto(URL + '#/workout/2026-11-25'); await p.waitForTimeout(200);
+  await p.goto(URL + '#/workout/' + D2); await p.waitForTimeout(200);
   await p.click('.workout-footer button:has-text("Delete")');
   await p.click('dialog button:has-text("Delete")');
   await p.waitForTimeout(300);

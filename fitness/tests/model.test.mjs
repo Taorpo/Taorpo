@@ -238,3 +238,22 @@ test('illustrations: every built-in exercise has a scene with two valid frames',
   const unknown = Object.keys(SCENES).filter((id) => !BUILTIN_EXERCISES.some((e) => e.id === id));
   assert.deepEqual(unknown, []);
 });
+
+test('pull day uses the seated biceps curl; upper day keeps the dumbbell curl; old history stays on db-curl', async () => {
+  const { WORKOUTS } = await import('../js/data/program.js');
+  assert.equal(WORKOUTS.pull.slots[4].exerciseId, 'seated-db-curl');
+  assert.deepEqual([WORKOUTS.pull.slots[4].sets, WORKOUTS.pull.slots[4].repMin, WORKOUTS.pull.slots[4].repMax], [3, 10, 12]);
+  assert.equal(WORKOUTS.upper.slots.find((s) => s.id === 'upper-7').exerciseId, 'db-curl');
+  const store = createStore(backend());
+  const draft = buildDraftSession(store, '2026-11-03', 'pull');
+  assert.equal(draft.exercises[4].exerciseId, 'seated-db-curl');
+  assert.equal(draft.exercises[4].sets.length, 3);
+  // a Pull session logged before the change keeps its db-curl record and history
+  const old = buildDraftSession(store, '2026-11-02', 'pull');
+  delete old._draft;
+  old.exercises[4].exerciseId = 'db-curl';
+  old.exercises[4].sets[0] = { ...old.exercises[4].sets[0], weight: 20, reps: 10, done: true };
+  assert.ok(store.saveSession(old));
+  assert.equal(exerciseHistory(store.allSessions(), 'db-curl', 'lb').length, 1);
+  assert.equal(exerciseHistory(store.allSessions(), 'seated-db-curl', 'lb').length, 0);
+});

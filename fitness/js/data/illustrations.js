@@ -382,6 +382,17 @@ def('db-curl', {
   ],
   draw: (j) => ({ back: [], front: dumbbell(j.W), track: j.W }),
 });
+// seated on a bench with the back supported, feet flat
+const seatedCurl = (fore) => ({ hip: [0, -66], torso: -94, ankle: [58, -9], knee: -1, foot: 0, arm: [96, fore], head: 0 });
+def('seated-db-curl', {
+  name: 'Seated biceps curl', muscles: ['biceps'],
+  note: 'Seated with your back supported, so there is no swinging.',
+  frames: [
+    { pose: seatedCurl(88), label: 'Start', cue: 'Sit tall, arms fully extended at your sides, elbows pinned to your ribs.' },
+    { pose: seatedCurl(-72), label: 'Finish', cue: 'Curl up turning your palms toward you; squeeze, then lower fully without leaning back.' },
+  ],
+  draw: (j) => ({ back: [backPad(j, -94, -16, 135, 21), ...seat(-22, 30, 52)], front: dumbbell(j.W), track: j.W }),
+});
 def('hammer-curl', {
   name: 'Hammer curl', muscles: ['biceps'],
   note: 'Neutral grip: palms face each other, so the dumbbell is seen side-on.',

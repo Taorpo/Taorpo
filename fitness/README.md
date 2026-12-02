@@ -19,7 +19,7 @@ Any static host works (GitHub Pages, Netlify, a NAS). It must be served over `ht
 | Day | Workout | Exercises |
 |---|---|---|
 | 1 | Push | DB chest press 3×8–12 · Incline DB press 3×8–12 · Seated shoulder press 2×8–12 · Lateral raise 3×12–15 · Triceps cable pushdown 3×10–12 · Overhead triceps extension 2×10–12 |
-| 2 | Pull | Lat pulldown 3×8–12 · Seated cable row 3×8–12 · Chest-supported row 2×10–12 · Reverse fly 2×12–15 · DB biceps curl 3×10–12 · Hammer curl 2×10–12 |
+| 2 | Pull | Lat pulldown 3×8–12 · Seated cable row 3×8–12 · Chest-supported row 2×10–12 · Reverse fly 2×12–15 · Seated biceps curl 3×10–12 · Hammer curl 2×10–12 |
 | 3 | Legs A | Squat or goblet squat 3×8–10 · Leg press 3×10–12 · Romanian deadlift 3×8–10 · Leg curl 2×10–12 · Calf raise 3×12–15 |
 | 4 | Active recovery | Optional walk, mobility, stretching |
 | 5 | Upper body | Incline DB press 3×8–12 · Lat pulldown 3×8–12 · Seated cable row 3×10–12 · DB shoulder press 2×8–12 · Lateral raise 2×12–15 · Triceps pushdown 2×10–12 · DB curl 2×10–12 |
@@ -38,7 +38,7 @@ The same movement appearing on two days shares one exercise identity, and theref
 - **Analytics.** Filter by date range, workout type, program days or phase, and exercise. Shows totals, sets and volume per program week, a per-exercise list with sparklines, and drill-down charts (top weight / volume / reps). Everything is computed only from sets marked complete. Volume (weight × reps) is skipped for bodyweight exercises.
 - **Calendar.** A 75-day grid laid out in program weeks, showing completed, in-progress, recovery, rest and cardio days. Tap a day for its details, then open or edit its log. Missed days are shown neutrally ("Not logged"), never as failures.
 - **Form guides.** Every built-in exercise has start and finish illustrations: a dressed, anatomically shaped figure (face, hair, shorts, shoes) drawn with the actual equipment, movement arrows, the target muscles highlighted, and a faint outline of the other position to show the range of motion. Key positions carry joint-angle callouts (e.g. knee angle in a lunge) and straight-line guides (e.g. push-up, hip thrust, flat back). They are original vector drawings, not photos, generated from joint positions in `js/data/illustrations.js` and `js/lib/rig.js` and rendered by `js/ui/illustration.js`, so they scale cleanly and follow light/dark mode. Open them from the **Form** button on any exercise in the logger, or from the Library page.
-- **Exercise library.** 47 built-in exercises with instructions and substitutes. Search, filter by muscle or equipment, add personal notes and a demo link (video/image URL), and create, edit or hide custom exercises (hiding keeps their history).
+- **Exercise library.** 48 built-in exercises with instructions and substitutes. Search, filter by muscle or equipment, add personal notes and a demo link (video/image URL), and create, edit or hide custom exercises (hiding keeps their history).
 - **Habits and cardio.** Editable habit list with daily check-offs, date navigation and a 7-day summary, with no streaks. The cardio log records type, duration, distance and notes; there are no calorie fields.
 - **Settings.** Start date, restart program (history is kept), lb/kg units, dark/light/system theme and rest timer options. Backup and restore: JSON export, CSV export of every set, and JSON import (merge or replace) with validation. There is an automatic restore point before risky operations, and a confirmation step for deleting all data.
 
@@ -77,8 +77,8 @@ In a hosted viewer that blocks direct downloads, exports use the viewer's `downl
 ## Tests
 
 ```bash
-npm test                 # 15 unit tests: cycle maths, persistence, analytics, backup/import, CSV, illustration geometry
-npm start & npm run test:e2e   # 80 browser checks (needs Playwright installed)
+npm test                 # 16 unit tests: cycle maths, persistence, analytics, backup/import, CSV, illustration geometry
+npm start & npm run test:e2e   # 81 browser checks (needs Playwright installed)
 ```
 
 The end-to-end test drives a full gym session on an emulated iPhone. It covers setup, logging, steppers, one-tap sets, add/remove sets, swap and skip, notes, finishing, reload and browser-restart persistence, previous performance, remembered substitutions, recovery and rest days, calendar, analytics (totals checked against hand-computed values), chart interaction, library search and custom exercises, habits, cardio, JSON/CSV export, malformed import, delete-all, restore by import, merge without duplicates, delete with undo, no horizontal overflow at 390px and 360px, light theme, and zero console errors.
